@@ -1,0 +1,9 @@
+.venv
+.*cache
+**/__pycache__
+.coverage*
+.env*
+**/.secrets/
+**/client_secret*.json
+**/google-client.json
+**/token.key

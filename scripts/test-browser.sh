@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+# Both localhost origins have to be known when configuring the OAuth redirect.
+read -r WEB_PORT API_PORT < <(node --input-type=module <<'JS'
+import { createServer } from "node:net";
+import { once } from "node:events";
+const ports = [createServer(), createServer()];
+await Promise.all(ports.map(server => once(server.listen(0, "127.0.0.1"), "listening")));
+console.log(...ports.map(server => server.address().port));
+ports.forEach(server => server.close());
+JS
+)
+export WEB_PORT API_PORT
+POSTGRES_PASSWORD=$(openssl rand -hex 24)
+export POSTGRES_PASSWORD
+GSC_CREDENTIALS_DIR=$(mktemp -d)
+export GSC_CREDENTIALS_DIR
+export GSC_TEST_CLIENT="$GSC_CREDENTIALS_DIR/google-client.json"
+export COMPOSE_PROJECT_NAME="search-intel-check-$$"
+export COMPOSE_FILE=compose.yaml:scripts/compose.browser.yaml
+trap 'docker compose down --volumes; rm -f "$GSC_TEST_CLIENT"; rmdir "$GSC_CREDENTIALS_DIR"' EXIT
+docker compose up --build -d --wait
+export BASE_URL="http://localhost:$WEB_PORT"
+curl -fsS --retry 15 --retry-all-errors --retry-delay 1 "$BASE_URL/api/projects" >/dev/null
+(cd frontend && node_modules/.bin/playwright test "$@")

@@ -1,0 +1,28 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage*
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+playwright-report/
+test-results/
+artifacts/
+.idea/
+.DS_Store
+# Local analytics exports
+*.csv
+*.zip
+
+# Private provider credentials
+.secrets/
+client_secret*.json
+google-client.json
+token.key

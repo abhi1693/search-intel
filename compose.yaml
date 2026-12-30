@@ -1,0 +1,91 @@
+name: search-intel
+services:
+  db:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_USER: searchintel
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env first}
+      POSTGRES_DB: searchintel
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U searchintel -d searchintel -h 127.0.0.1"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      GSC_CLIENT_FILE: /run/credentials/google-client.json
+      GSC_KEY_FILE: /var/lib/searchintel/token.key
+      GSC_WORKER: "true"
+      API_PORT: ${API_PORT:-8000}
+      WEB_PORT: ${WEB_PORT:-3001}
+      DATABASE_URL: postgresql+psycopg://searchintel:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env first}@db/searchintel
+    volumes:
+      - ${GSC_CREDENTIALS_DIR:-./.secrets}:/run/credentials:ro
+      - token-key:/var/lib/searchintel
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    develop:
+      watch:
+        - action: sync
+          path: ./backend/searchintel
+          target: /app/searchintel
+          ignore: ["**/__pycache__/", "**/*.pyc"]
+        - action: sync+restart
+          path: ./backend/migrations
+          target: /app/migrations
+          ignore: ["**/__pycache__/", "**/*.pyc"]
+        - action: rebuild
+          path: ./backend/pyproject.toml
+        - action: rebuild
+          path: ./backend/uv.lock
+        - action: rebuild
+          path: ./backend/alembic.ini
+        - action: rebuild
+          path: ./backend/Dockerfile
+
+  frontend:
+    build: ./frontend
+    init: true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/projects').then(r => process.exit(r.ok ? 0 : 1))"]
+      interval: 10s
+      start_interval: 2s
+      start_period: 20s
+      timeout: 5s
+      retries: 8
+    environment:
+      API_ORIGIN: http://backend:8000
+      NEXT_TELEMETRY_DISABLED: "1"
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3001}:3000"
+    develop:
+      watch:
+        - action: sync
+          path: ./frontend/src
+          target: /app/src
+        - action: rebuild
+          path: ./frontend/package.json
+        - action: rebuild
+          path: ./frontend/package-lock.json
+        - action: rebuild
+          path: ./frontend/next.config.ts
+        - action: rebuild
+          path: ./frontend/tsconfig.json
+        - action: rebuild
+          path: ./frontend/Dockerfile
+volumes:
+  token-key:
+  postgres:

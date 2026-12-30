@@ -1,0 +1,9 @@
+node_modules
+.next
+.env*
+test-results
+*.tsbuildinfo
+**/.secrets/
+**/client_secret*.json
+**/google-client.json
+**/token.key

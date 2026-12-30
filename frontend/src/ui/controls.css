@@ -1,0 +1,244 @@
+button,
+input {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.primary,
+.secondary,
+.quiet {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--control);
+  border-radius: 8px;
+  font-weight: 550;
+  transition:
+    background-color 0.14s,
+    color 0.14s;
+}
+.primary,
+.secondary {
+  padding: 8px 16px;
+  line-height: 20px;
+}
+.primary {
+  color: white;
+  background: var(--accent);
+}
+.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+.secondary {
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.secondary:hover:not(:disabled),
+.quiet:hover:not(:disabled) {
+  background: var(--hover);
+}
+.quiet {
+  color: var(--muted);
+}
+.icon {
+  min-width: 32px;
+  min-height: 32px;
+  flex-shrink: 0;
+}
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 20px;
+}
+.form label,
+.field-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 560;
+}
+.form .primary {
+  justify-self: start;
+}
+.form .text-input {
+  margin-top: 6px;
+}
+.text-input {
+  display: block;
+  width: 100%;
+  background: white;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  padding: 10px 12px;
+  min-height: var(--control);
+  font-size: 14px;
+  font-weight: 430;
+}
+.text-input:hover {
+  border-color: var(--muted);
+}
+.combobox {
+  position: relative;
+  min-width: 0;
+}
+.combobox > [role="combobox"] {
+  width: 100%;
+  gap: 10px;
+  justify-content: flex-start;
+  padding: 8px 12px;
+  font-weight: 500;
+  text-align: left;
+}
+.combobox [role="combobox"] > span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.combobox [role="combobox"] svg {
+  color: var(--body);
+}
+.combobox [aria-expanded="true"] {
+  border-color: var(--accent);
+}
+.combobox [aria-expanded="true"] svg:last-child,
+.disclosure [aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.options,
+.choices {
+  background: var(--surface);
+  box-shadow: var(--floating);
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  position: absolute;
+  top: calc(100% + 6px);
+  z-index: 12;
+  right: 0;
+  padding: 4px;
+  margin: 0;
+  max-height: min(45dvh, 320px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  width: 100%;
+}
+.options.above {
+  bottom: calc(100% + 6px);
+  top: auto;
+}
+.options li,
+.choices button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--control);
+  cursor: pointer;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: var(--body);
+  font-weight: 480;
+}
+.options li {
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+.options .highlight,
+.options li:hover,
+.choices button:hover,
+.choices button:focus-visible {
+  background: var(--hover);
+  color: var(--text);
+}
+.options [aria-selected="true"],
+.choices button svg {
+  color: var(--accent);
+}
+.file-picker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.file-picker > span {
+  color: var(--body);
+  overflow-wrap: anywhere;
+}
+.disclosure {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.disclosure > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--control);
+  font-weight: 550;
+  width: 100%;
+  color: var(--body);
+}
+.disclosure > button:hover {
+  color: var(--accent);
+}
+body:has(> .veil) {
+  overflow: hidden;
+}
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  background: #0a183d55;
+  overscroll-behavior: contain;
+}
+.dialog {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--floating);
+  color: var(--text);
+  padding: 24px;
+  border-radius: 16px;
+  width: min(440px, calc(100% - 28px));
+  max-height: 94dvh;
+  overflow-y: auto;
+}
+.dialog h2 {
+  font-size: 19px;
+}
+@media (max-width: 800px), (pointer: coarse) {
+  .icon {
+    min-height: 40px;
+    min-width: 40px;
+  }
+  .text-input {
+    font-size: 16px;
+  }
+}
+.hint {
+  position: fixed;
+  z-index: 100;
+  max-width: min(280px, calc(100vw - 16px));
+  background: var(--text);
+  color: var(--surface);
+  border-radius: 6px;
+  padding: 5px 9px;
+  font-size: 12px;
+  line-height: 1.5;
+  box-shadow: var(--floating);
+}

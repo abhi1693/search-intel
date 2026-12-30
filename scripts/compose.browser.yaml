@@ -1,0 +1,6 @@
+services:
+  backend:
+    command: ["sh", "-ec", "alembic upgrade head && exec uvicorn browser_server:app --host 0.0.0.0 --no-access-log"]
+    volumes:
+      - ./backend/tests/browser_server.py:/app/browser_server.py:ro
+      - ./backend/tests/google_fixture.py:/app/google_fixture.py:ro

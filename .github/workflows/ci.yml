@@ -1,0 +1,32 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    uses: abhi1693/actions/.github/workflows/python-ci.yml@4f96f7f9f779f7d407e50c49e83bfd8a993487a5 # v1.2.0
+    with:
+      working-directory: backend
+      python-version: '3.13'
+      uv-version: '0.14.0'
+      lint-command: uv run --locked ruff check && uv run --locked ruff format --check && uv run --locked mypy
+      test-command: bash ../scripts/test-postgres.sh
+
+  frontend:
+    uses: abhi1693/actions/.github/workflows/node-ci.yml@4f96f7f9f779f7d407e50c49e83bfd8a993487a5 # v1.2.0
+    with:
+      working-directory: frontend
+      node-version: '24'
+      python-version: '3.13'
+      uv-version: '0.14.0'
+      uv-directory: backend
+      browser: playwright
+      project-env: '{"NEXT_TELEMETRY_DISABLED":"1"}'
+      checks: '["generate","lint","typecheck","test","build"]'
+      scripts: '{"lint":"format:check","typecheck":"typecheck","test":"test","build":"build"}'
+      generated-paths: '["openapi.json","src/lib/generated.ts"]'

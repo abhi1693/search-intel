@@ -1,0 +1,149 @@
+.performance,
+.metrics,
+.report-panels {
+  display: grid;
+  gap: var(--gap);
+  min-width: 0;
+}
+.performance {
+  grid-template-columns: minmax(0, 1fr);
+}
+.metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.coverage-note {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.change,
+.legend,
+.legend span,
+.daily a {
+  display: flex;
+  align-items: center;
+}
+.change {
+  gap: 2px;
+  border-radius: 6px;
+  font-weight: 580;
+  padding: 2px 6px;
+  white-space: nowrap;
+}
+.up {
+  color: var(--positive);
+  background: var(--positive-bg);
+}
+.down {
+  color: var(--negative);
+  background: var(--negative-bg);
+}
+.same {
+  color: var(--body);
+  background: var(--hover);
+}
+.report-panels {
+  grid-template-columns: minmax(0, 1.75fr) minmax(354px, 1fr);
+}
+.timeline,
+.weekdays {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--pad);
+  container-type: inline-size;
+}
+.timeline .between {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.legend {
+  gap: 16px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.legend span {
+  gap: 6px;
+}
+.legend span:before {
+  content: "";
+  width: 20px;
+  border-top: 3px solid var(--plot);
+  border-radius: 2px;
+}
+.legend span + span:before {
+  border-top: 2px dashed #91a3c0;
+  border-radius: 0;
+}
+.daily {
+  overflow: hidden;
+}
+.performance + .daily {
+  margin-top: var(--gap);
+}
+.daily .between {
+  padding: 18px var(--pad);
+}
+.daily a {
+  font-size: 13px;
+  font-weight: 550;
+  gap: 6px;
+}
+.daily a:hover {
+  text-decoration: underline;
+}
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: clamp(30px, 10vh, 108px) 18px;
+}
+.empty > svg {
+  color: var(--accent);
+  width: 32px;
+  height: 32px;
+}
+.empty p {
+  max-width: 410px;
+}
+.empty .primary {
+  margin-top: 8px;
+}
+.sync-notice {
+  margin-bottom: var(--gap);
+  padding: 12px var(--pad);
+  border-radius: 10px;
+}
+@container (max-width:959px) {
+  .report-panels {
+    grid-template-columns: minmax(0, 1.5fr) minmax(282px, 1fr);
+  }
+}
+@container (max-width:715px) {
+  .report-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width:660px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .daily .between {
+    padding: 16px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .daily a {
+    font-size: 12px;
+  }
+}
+@container (max-width:470px) {
+  .legend {
+    gap: 12px;
+    font-size: 11.5px;
+  }
+  .legend span:before {
+    width: 15px;
+  }
+}
