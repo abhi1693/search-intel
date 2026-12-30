@@ -28,5 +28,10 @@
     "orval": "8.55.0",
     "prettier": "3.10.3",
     "typescript": "7.1.2"
+  },
+  "overrides": {
+    "orval": {
+      "js-yaml@4.3.2": "4.3.3"
+    }
   }
 }

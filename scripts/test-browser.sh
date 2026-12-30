@@ -29,7 +29,11 @@ cleanup_browser_stack() {
 trap cleanup_browser_stack EXIT
 docker compose up --build -d --wait
 for service in backend frontend; do
-  test "$(docker compose exec -T "$service" id -u)" -ne 0
+  service_uid=$(docker compose exec -T "$service" id -u)
+  if [[ ! "$service_uid" =~ ^[1-9][0-9]*$ ]]; then
+    printf '%s must run as a non-root user\n' "$service" >&2
+    exit 1
+  fi
 done
 export BASE_URL="http://localhost:$WEB_PORT"
 curl -fsS --retry 15 --retry-all-errors --retry-delay 1 "$BASE_URL/api/projects" >/dev/null
