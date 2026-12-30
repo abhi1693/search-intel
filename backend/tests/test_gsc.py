@@ -102,6 +102,19 @@ def test_callback_rejects_forged_or_missing_state(client, tmp_path):
     assert client.get(path + "/gsc").json()["status"] == "disconnected"
 
 
+def test_oauth_state_cookie_is_secure_on_https(client, tmp_path):
+    configure(tmp_path)
+    path, _ = create(client)
+    result = client.get(
+        "https://localhost:8000" + path + "/gsc/authorize", follow_redirects=False
+    )
+    assert result.status_code == 303
+    attributes = result.headers["set-cookie"].lower().split("; ")[1:]
+    assert {"secure", "httponly", "samesite=lax", "path=/api/gsc/callback"} <= set(
+        attributes
+    )
+
+
 @pytest.fixture
 def google(client, tmp_path, monkeypatch):
     configure(tmp_path)
@@ -139,6 +152,19 @@ def test_no_matching_property_does_not_connect(client, google):
     api.sites[0]["permissionLevel"] = "siteUnverifiedUser"
     assert finish(client, begin(client, path)) == "no_property"
     assert client.get(path + "/gsc").json()["status"] == "disconnected"
+
+
+def test_http_prefix_is_a_property_identifier_only(client, google):
+    path, host, api = google
+    root = f"http://{host}/"
+    api.sites = [
+        {"siteUrl": value, "permissionLevel": "siteFullUser"}
+        for value in (root, root + "news/", f"http://other.{host}/")
+    ]
+    assert finish(client, begin(client, path)) == "queued"
+    assert client.get(path + "/gsc").json()["property_url"] == root
+    assert run_due(datetime.now(UTC) + timedelta(seconds=2))
+    assert len(api.queries) == 1
 
 
 @pytest.fixture

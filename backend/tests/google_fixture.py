@@ -30,6 +30,7 @@ class Google:
         self.failure = None
 
     def __call__(self, req):
+        assert req.url.scheme == "https"
         if req.url.host == "oauth2.googleapis.com":
             data = parse_qs(req.content.decode())
             assert data["client_secret"] == ["private-client"]

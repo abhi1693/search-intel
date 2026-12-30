@@ -1,5 +1,41 @@
 import { expect, test } from "@playwright/test";
 
+test("the project switcher accepts arrow keys and Escape inside the drawer", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Toggle navigation" }).click();
+  const drawer = page.getByRole("dialog", { name: "Navigation" });
+  const picker = drawer.getByRole("button", { name: /Workspace/ });
+  await picker.press("ArrowUp");
+  const add = drawer.getByRole("button", { name: "Add project" });
+  await expect(add).toBeFocused();
+  await add.press("ArrowUp");
+  await expect(add).not.toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(add).toBeHidden();
+  await expect(picker).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+});
+
+test("a modified click leaves the drawer open in the original tab", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Toggle navigation" }).click();
+  const drawer = page.getByRole("dialog", { name: "Navigation" });
+  const keywords = drawer.getByRole("link", { name: "Keywords" });
+  await keywords.click({ modifiers: ["ControlOrMeta"] });
+  await expect(drawer).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  await keywords.press("Enter");
+  await expect(page).toHaveURL(/\/search\/keywords$/);
+  await expect(drawer).toBeHidden();
+});
+
 test("keyboard users can cycle the range, accept with Tab and jump to a duration", async ({
   page,
 }) => {

@@ -100,7 +100,7 @@ def get_connection(project_id: UUID, db: Database) -> Connection:
     responses={**NOT_FOUND, 503: {"model": Problem}},
     operation_id="authorizeGoogle",
 )
-def authorize(project_id: UUID, db: Database) -> RedirectResponse:
+def authorize(project_id: UUID, db: Database, request: Request) -> RedirectResponse:
     require_project(db, project_id)
     try:
         settings = client_settings()
@@ -121,6 +121,7 @@ def authorize(project_id: UUID, db: Database) -> RedirectResponse:
         COOKIE,
         key.encrypt(flow.model_dump_json().encode()).decode(),
         max_age=600,
+        secure=request.url.scheme == "https" or request.url.hostname != "localhost",
         httponly=True,
         samesite="lax",
         path="/api" + CALLBACK,

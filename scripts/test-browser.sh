@@ -14,13 +14,23 @@ JS
 export WEB_PORT API_PORT
 POSTGRES_PASSWORD=$(openssl rand -hex 24)
 export POSTGRES_PASSWORD
+SEARCHINTEL_UID=$(id -u)
+export SEARCHINTEL_UID
 GSC_CREDENTIALS_DIR=$(mktemp -d)
 export GSC_CREDENTIALS_DIR
 export GSC_TEST_CLIENT="$GSC_CREDENTIALS_DIR/google-client.json"
 export COMPOSE_PROJECT_NAME="search-intel-check-$$"
 export COMPOSE_FILE=compose.yaml:scripts/compose.browser.yaml
-trap 'docker compose down --volumes; rm -f "$GSC_TEST_CLIENT"; rmdir "$GSC_CREDENTIALS_DIR"' EXIT
+cleanup_browser_stack() {
+  docker compose down --volumes --rmi local
+  if [[ -f "$GSC_TEST_CLIENT" ]]; then unlink "$GSC_TEST_CLIENT"; fi
+  rmdir "$GSC_CREDENTIALS_DIR"
+}
+trap cleanup_browser_stack EXIT
 docker compose up --build -d --wait
+for service in backend frontend; do
+  test "$(docker compose exec -T "$service" id -u)" -ne 0
+done
 export BASE_URL="http://localhost:$WEB_PORT"
 curl -fsS --retry 15 --retry-all-errors --retry-delay 1 "$BASE_URL/api/projects" >/dev/null
 (cd frontend && node_modules/.bin/playwright test "$@")

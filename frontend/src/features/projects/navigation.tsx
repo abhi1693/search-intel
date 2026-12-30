@@ -14,9 +14,9 @@ import {
   UserRound,
   type LucideIcon,
 } from "lucide-react";
-import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
 import { NavigationGroup } from "@/ui/molecules/navigation-group";
+import { SidebarLink } from "@/ui/organisms/sidebar";
 import {
   account,
   actions,
@@ -52,7 +52,7 @@ function NavLink({
   icon?: LucideIcon;
 }) {
   return (
-    <Link
+    <SidebarLink
       href={item.path}
       prefetch={item.live ? undefined : false}
       aria-current={current === item.path ? "page" : undefined}
@@ -61,7 +61,7 @@ function NavLink({
     >
       {Icon && <Icon size={18} />}
       <span>{item.name}</span>
-    </Link>
+    </SidebarLink>
   );
 }
 
@@ -140,7 +140,7 @@ export function Navigation({ path }: { path: string }) {
         ))}
       </nav>
       <div className="account-link">
-        <Link
+        <SidebarLink
           href={account.path}
           prefetch={false}
           aria-current={path === account.path ? "page" : undefined}
@@ -152,7 +152,7 @@ export function Navigation({ path }: { path: string }) {
           </span>
           {account.name}
           <ChevronRight size={15} />
-        </Link>
+        </SidebarLink>
       </div>
     </>
   );

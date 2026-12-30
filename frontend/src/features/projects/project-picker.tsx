@@ -1,5 +1,11 @@
 import { Check, ChevronDown, Globe2, Plus } from "lucide-react";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import {
+  type FormEvent,
+  type KeyboardEvent,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { useCreateProject, type Project } from "@/lib/generated";
 import { Button } from "@/ui/atoms/button";
 import { TextInput } from "@/ui/atoms/text-input";
@@ -55,6 +61,7 @@ export function ProjectPicker({
   const [adding, setAdding] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const choices = useRef<HTMLDivElement>(null);
   useEffect(() => {
     function outside(e: PointerEvent) {
       if (e.target instanceof Node && !ref.current?.contains(e.target))
@@ -68,6 +75,30 @@ export function ProjectPicker({
     setAdding(false);
     trigger.current?.focus();
   }
+  function navigate(event: KeyboardEvent<HTMLButtonElement>) {
+    if (event.key === "Escape" && open) {
+      event.preventDefault();
+      close();
+      return;
+    }
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    event.preventDefault();
+    const step = event.key === "ArrowDown" ? 1 : -1;
+    const start = event.currentTarget;
+    setOpen(true);
+    requestAnimationFrame(() => {
+      const options = Array.from(
+        choices.current?.querySelectorAll("button") ?? [],
+      );
+      if (!options.length) return;
+      const index = options.indexOf(start);
+      if (index < 0) {
+        options.at(step > 0 ? 0 : -1)?.focus();
+        return;
+      }
+      options[(index + step + options.length) % options.length].focus();
+    });
+  }
   return (
     <div
       className="picker"
@@ -75,17 +106,12 @@ export function ProjectPicker({
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
-      onKeyDown={(e) => {
-        if (e.key === "Escape" && open) {
-          e.preventDefault();
-          close();
-        }
-      }}
     >
       <Button
         ref={trigger}
         className="project"
         aria-expanded={open}
+        onKeyDown={navigate}
         onClick={() => setOpen(!open)}
       >
         <span className="avatar">
@@ -98,10 +124,12 @@ export function ProjectPicker({
         <ChevronDown size={16} />
       </Button>
       {open && (
-        <div className="choices">
+        <div className="choices" ref={choices}>
           {projects.map((p) => (
             <Button
               key={p.id}
+              onKeyDown={navigate}
+              aria-current={project.id === p.id ? "true" : undefined}
               onClick={() => {
                 select(p);
                 close();
@@ -115,6 +143,7 @@ export function ProjectPicker({
             </Button>
           ))}
           <Button
+            onKeyDown={navigate}
             onClick={() => {
               trigger.current?.focus();
               setOpen(false);

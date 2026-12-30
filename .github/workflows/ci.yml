@@ -14,7 +14,8 @@ jobs:
       working-directory: backend
       python-version: '3.13'
       uv-version: '0.14.0'
-      lint-command: uv run --locked ruff check && uv run --locked ruff format --check && uv run --locked mypy
+      sync-command: uv sync --locked --no-build
+      lint-command: uv run --locked --no-build ruff check && uv run --locked --no-build ruff format --check && uv run --locked --no-build mypy
       test-command: bash ../scripts/test-postgres.sh
 
   frontend:
@@ -25,6 +26,8 @@ jobs:
       python-version: '3.13'
       uv-version: '0.14.0'
       uv-directory: backend
+      uv-sync-args: '["--no-build"]'
+      ignore-scripts: true
       browser: playwright
       project-env: '{"NEXT_TELEMETRY_DISABLED":"1"}'
       checks: '["generate","lint","typecheck","test","build"]'

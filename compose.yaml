@@ -14,10 +14,35 @@ services:
       timeout: 3s
       retries: 20
 
+  # Keep the existing encryption key when upgrading from a root-owned volume.
+  key-owner:
+    image: python:3.13-slim
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_READ_SEARCH]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      APP_UID: ${SEARCHINTEL_UID:-1000}
+    volumes:
+      - token-key:/keys
+    command:
+      - sh
+      - -ec
+      - |
+        test "$$APP_UID" -gt 0
+        if test -f /keys/token.key; then chown -h "$$APP_UID" /keys/token.key; fi
+        chown "$$APP_UID" /keys
+
   backend:
-    build: ./backend
+    build:
+      context: ./backend
+      args:
+        APP_UID: ${SEARCHINTEL_UID:-1000}
     init: true
     depends_on:
+      key-owner:
+        condition: service_completed_successfully
       db:
         condition: service_healthy
     environment:

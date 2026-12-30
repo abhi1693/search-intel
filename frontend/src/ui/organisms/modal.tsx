@@ -1,4 +1,5 @@
 import {
+  useEffectEvent,
   useLayoutEffect,
   useRef,
   type ReactNode,
@@ -21,8 +22,13 @@ export function Modal({
   drawer?: boolean;
 }) {
   const panel = useRef<HTMLDivElement>(null);
+  const dismiss = useEffectEvent(close);
   useLayoutEffect(() => {
     const el = panel.current!;
+    function outside(event: MouseEvent) {
+      if (event.target === el.parentElement) dismiss();
+    }
+    document.addEventListener("click", outside);
     const previous = document.activeElement;
     const background = [...document.body.children].filter(
       (child): child is HTMLElement =>
@@ -37,6 +43,7 @@ export function Modal({
       el
     ).focus();
     return () => {
+      document.removeEventListener("click", outside);
       for (const child of background) child.inert = false;
       if (previous instanceof HTMLElement && previous.isConnected)
         previous.focus({ preventScroll: true });
@@ -69,12 +76,7 @@ export function Modal({
     }
   }
   return createPortal(
-    <div
-      className="veil"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) close();
-      }}
-    >
+    <div className="veil">
       <div
         ref={panel}
         className={drawer ? "drawer" : "dialog"}

@@ -12,6 +12,6 @@ for _ in {1..50}; do
   if docker exec "$db" pg_isready -h 127.0.0.1 -U postgres >/dev/null; then break; fi
   sleep .25
 done
-uv run --locked alembic upgrade head
-uv run --locked alembic check
-uv run --locked pytest --cov=searchintel --cov-report=term-missing --cov-fail-under=80 "$@"
+uv run --locked --no-build alembic upgrade head
+uv run --locked --no-build alembic check
+uv run --locked --no-build pytest --cov=searchintel --cov-report=term-missing --cov-fail-under=80 "$@"

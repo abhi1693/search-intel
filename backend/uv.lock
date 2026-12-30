@@ -660,7 +660,7 @@ dev = [
 requires-dist = [
     { name = "alembic" },
     { name = "cryptography", specifier = ">=46" },
-    { name = "fastapi", specifier = ">=0.115" },
+    { name = "fastapi", specifier = ">=0.121.0" },
     { name = "httpx2", specifier = ">=2.18.4" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },
     { name = "sqlalchemy", specifier = ">=2.0" },

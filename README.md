@@ -4,7 +4,7 @@ Explore one site's organic search performance at a time. Run the development sta
 
 ```sh
 mkdir -p -m 700 .secrets
-test -f .env || (umask 077 && printf 'POSTGRES_PASSWORD=%s\n' "$(openssl rand -hex 24)" > .env)
+test -f .env || (umask 077 && printf 'POSTGRES_PASSWORD=%s\nSEARCHINTEL_UID=%s\n' "$(openssl rand -hex 24)" "$(id -u)" > .env)
 docker compose up --build --watch
 ```
 
@@ -85,8 +85,8 @@ To run in the background, use `docker compose up --build -d --wait` followed by 
 Install uv, Python 3.13 and Node.js 24 for host tooling. From the repository root, run the following commands.
 
 ```sh
-(cd backend && uv sync --locked)
-npm --prefix frontend ci
+(cd backend && uv sync --locked --no-build)
+npm --prefix frontend ci --ignore-scripts
 bash scripts/generate.sh
 ```
 

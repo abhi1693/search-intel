@@ -4,7 +4,7 @@ import base64
 import hashlib
 from datetime import date
 from typing import Any
-from urllib.parse import quote, urlencode
+from urllib.parse import quote, urlencode, urlunsplit
 
 import httpx2
 from pydantic import BaseModel, ValidationError
@@ -130,7 +130,11 @@ def authorize(
         sites = Properties.model_validate(response).siteEntry
     except ValidationError as exc:
         raise ProviderError("invalid_response") from exc
-    expected = {f"sc-domain:{domain}", f"https://{domain}/", f"http://{domain}/"}
+    # URL-prefix properties are identifiers. Only the Google API is contacted.
+    expected = {
+        urlunsplit((scheme, domain, "/", "", "")) for scheme in ("https", "http")
+    }
+    expected.add(f"sc-domain:{domain}")
     choices = sorted(
         {
             site.siteUrl
